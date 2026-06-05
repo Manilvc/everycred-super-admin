@@ -1,0 +1,48 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "outDir": "./dist/out-tsc",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "sourceMap": true,
+    "declaration": false,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": ["ES2022", "dom"],
+    "baseUrl": "src",
+    "strictPropertyInitialization": false,
+    "paths": {
+      "@auth/*": ["app/auth/*"],
+      "@pages/*": ["app/pages/*"],
+      "@environment/*": ["environments/*"],
+      "@interceptors/*": ["app/core/interceptors/*"],
+      "@constants/*": ["app/core/constants/*"],
+      "@directives/*": ["app/core/directives/*"],
+      "@guards/*": ["app/core/guards/*"],
+      "@models/*": ["app/core/models/*"],
+      "@services/*": ["app/core/services/*"],
+      "@layouts/*": ["app/core/layouts/*"],
+      "@resolvers/*": ["app/core/resolvers/*"],
+      "@routes/*": ["app/core/routes/*"],
+      "@pipes/*": ["app/core/pipes/*"],
+      "@validators/*": ["app/core/validators/*"],
+      "@components/*": ["app/core/components/*"],
+      "@utils/*": ["app/core/utils/*"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}

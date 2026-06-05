@@ -1,0 +1,188 @@
+<div class="max-w-3xl">
+  <!-- Header -->
+  <div class="flex items-center gap-3 mb-6">
+    <button
+      class="p-2 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+      [routerLink]="routes.TENANTS"
+      type="button"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </button>
+    <div class="flex-1">
+      @if (loading()) {
+        <p-skeleton width="200px" height="28px" />
+        <p-skeleton width="160px" height="16px" class="mt-2" />
+      } @else {
+        <div class="flex items-center gap-3">
+          <h2 class="text-xl font-bold text-gray-900">
+            {{ tenantSummary()?.name ?? 'Tenant' }}
+          </h2>
+          @if (tenantSummary()?.status) {
+            <p-tag
+              [value]="tenantSummary()!.status!"
+              [severity]="statusSeverity(tenantSummary()!.status)"
+              styleClass="capitalize text-xs"
+            />
+          }
+        </div>
+        <p class="text-sm text-gray-500">
+          @if (tenantSummary()?.subdomain) {
+            {{ tenantSummary()!.subdomain }} ·
+          }
+          {{ tenantSummary()?.domain ?? config()?.proxy_base_url ?? tenantId }}
+        </p>
+      }
+    </div>
+    <p-button
+      [label]="config() ? 'Update Configuration' : 'Configure'"
+      icon="pi pi-cog"
+      severity="secondary"
+      [outlined]="true"
+      [routerLink]="['/tenants', tenantId, 'config']"
+      [state]="{ tenant: tenantSummary(), config: config() }"
+    />
+  </div>
+
+  @if (loading()) {
+    <div class="bg-white rounded-xl p-6 shadow-2sm border border-gray-100 space-y-4">
+      @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
+        <p-skeleton height="24px" />
+      }
+    </div>
+  } @else if (loadError() || !config()) {
+    <div class="bg-white rounded-xl p-12 shadow-2sm border border-gray-100 text-center text-gray-400">
+      <i class="pi pi-exclamation-circle text-3xl mb-2 block"></i>
+      <p>Unable to load tenant configuration.</p>
+    </div>
+  } @else {
+    <!-- Tenant overview -->
+    <div class="bg-white rounded-xl shadow-2sm border border-gray-100 overflow-hidden mb-4">
+      <div class="px-6 py-4 border-b border-gray-50">
+        <h3 class="text-base font-semibold text-gray-700">Tenant Overview</h3>
+      </div>
+      <dl class="divide-y divide-gray-50">
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">Tenant ID</dt>
+          <dd class="col-span-2 text-xs text-gray-900 font-mono break-all">
+            {{ config()!.tenant_id }}
+          </dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">KMS Key Alias</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displayValue(config()!.kms_key_alias) }}</dd>
+        </div>
+        @if (tenantSummary()?.name) {
+          <div class="px-6 py-4 grid grid-cols-3 gap-4">
+            <dt class="text-sm font-medium text-gray-500">Name</dt>
+            <dd class="col-span-2 text-sm text-gray-900">{{ tenantSummary()!.name }}</dd>
+          </div>
+        }
+        @if (tenantSummary()?.subdomain) {
+          <div class="px-6 py-4 grid grid-cols-3 gap-4">
+            <dt class="text-sm font-medium text-gray-500">Subdomain</dt>
+            <dd class="col-span-2 text-sm text-gray-900">{{ tenantSummary()!.subdomain }}</dd>
+          </div>
+        }
+        @if (tenantSummary()?.domain) {
+          <div class="px-6 py-4 grid grid-cols-3 gap-4">
+            <dt class="text-sm font-medium text-gray-500">Domain</dt>
+            <dd class="col-span-2 text-sm text-gray-900">{{ tenantSummary()!.domain }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <!-- Database configuration -->
+    <div class="bg-white rounded-xl shadow-2sm border border-gray-100 overflow-hidden mb-4">
+      <div class="px-6 py-4 border-b border-gray-50">
+        <h3 class="text-base font-semibold text-gray-700">Database Configuration</h3>
+      </div>
+      <dl class="divide-y divide-gray-50">
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">DB Host</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displayValue(config()!.db_host) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">DB Port</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displayValue(config()!.db_port) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">DB Name</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displayValue(config()!.db_name) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">DB User</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displayValue(config()!.db_user) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">DB Password</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displaySet(config()!.db_password_set) }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Storage configuration -->
+    <div class="bg-white rounded-xl shadow-2sm border border-gray-100 overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-50">
+        <h3 class="text-base font-semibold text-gray-700">Storage Configuration</h3>
+      </div>
+      <dl class="divide-y divide-gray-50">
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">Storage Backend</dt>
+          <dd class="col-span-2 text-sm capitalize text-gray-900">
+            {{ displayValue(config()!.storage_backend) }}
+          </dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">S3 Access Key</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displaySet(config()!.s3_access_key_set) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">S3 Secret Key</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displaySet(config()!.s3_secret_key_set) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">S3 Region</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displayValue(config()!.s3_region) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">S3 Public Bucket</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displayValue(config()!.s3_public_bucket) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">S3 Private Bucket</dt>
+          <dd class="col-span-2 text-sm text-gray-900">{{ displayValue(config()!.s3_private_bucket) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">S3 Base URL</dt>
+          <dd class="col-span-2 text-sm text-gray-900 break-all">{{ displayValue(config()!.s3_base_url) }}</dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">Proxy Base URL</dt>
+          <dd class="col-span-2 text-sm text-gray-900 break-all">{{ displayValue(config()!.proxy_base_url) }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- reCAPTCHA configuration -->
+    <div class="bg-white rounded-xl shadow-2sm border border-gray-100 overflow-hidden mt-4">
+      <div class="px-6 py-4 border-b border-gray-50">
+        <h3 class="text-base font-semibold text-gray-700">reCAPTCHA Configuration</h3>
+      </div>
+      <dl class="divide-y divide-gray-50">
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">Site Key</dt>
+          <dd class="col-span-2 text-sm text-gray-900 break-all">
+            {{ displayValue(config()!.recaptcha_site_key) }}
+          </dd>
+        </div>
+        <div class="px-6 py-4 grid grid-cols-3 gap-4">
+          <dt class="text-sm font-medium text-gray-500">Secret Key</dt>
+          <dd class="col-span-2 text-sm text-gray-900">
+            {{ displaySet(config()!.recaptcha_secret_key_set) }}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  }
+</div>

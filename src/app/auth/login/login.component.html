@@ -1,0 +1,58 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <h2 class="text-2xl font-bold text-gray-900 mb-1">Sign in</h2>
+  <p class="text-gray-500 text-sm mb-6">Access the super admin dashboard</p>
+
+  <!-- Email -->
+  <div class="mb-4">
+    <label class="field-lbl" for="email">Email address</label>
+    <input
+      pInputText
+      id="email"
+      type="email"
+      formControlName="email"
+      placeholder="admin@everycred.com"
+      class="w-full"
+      [ngClass]="{ 'ng-invalid ng-dirty': emailCtrl.invalid && emailCtrl.touched }"
+      autocomplete="email"
+    />
+    @if (emailCtrl.invalid && emailCtrl.touched) {
+      <span class="error-message">
+        @if (emailCtrl.errors?.['required']) { Email is required. }
+        @else if (emailCtrl.errors?.['email']) { Enter a valid email address. }
+      </span>
+    }
+  </div>
+
+  <!-- Password -->
+  <div class="mb-6">
+    <label class="field-lbl" for="password">Password</label>
+    <p-password
+      id="password"
+      formControlName="password"
+      placeholder="••••••••"
+      [feedback]="false"
+      [toggleMask]="true"
+      styleClass="w-full"
+      [ngClass]="{ 'ng-invalid ng-dirty': passwordCtrl.invalid && passwordCtrl.touched }"
+      autocomplete="current-password"
+    />
+    @if (passwordCtrl.invalid && passwordCtrl.touched) {
+      <span class="error-message">
+        @if (passwordCtrl.errors?.['required']) { Password is required. }
+        @else if (passwordCtrl.errors?.['minlength']) { Password must be at least 6 characters. }
+      </span>
+    }
+  </div>
+
+  <!-- Submit -->
+  <p-button
+    type="submit"
+    label="Sign in"
+    icon="pi pi-sign-in"
+    iconPos="right"
+    class="w-full"
+    styleClass="w-full justify-center"
+    [loading]="loading"
+    [disabled]="loading"
+  />
+</form>

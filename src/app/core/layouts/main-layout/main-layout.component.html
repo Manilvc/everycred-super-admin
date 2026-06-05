@@ -1,0 +1,61 @@
+<div class="flex h-screen overflow-hidden bg-[#F0F1F7]">
+  <!-- Sidebar -->
+  <aside
+    class="flex flex-col bg-white border-r border-gray-200 transition-all duration-300 shadow-2sm"
+    [class.w-64]="!sidebarCollapsed()"
+    [class.w-16]="sidebarCollapsed()"
+  >
+    <!-- Logo -->
+    <div class="flex items-center gap-3 px-4 py-5 border-b border-gray-100 min-h-[64px]">
+      <img src="assets/icons/EveryCRED Logo.svg" alt="EveryCred" class="h-7 shrink-0" />
+      @if (!sidebarCollapsed()) {
+        <span class="font-bold text-primary text-sm whitespace-nowrap">Super Admin</span>
+      }
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 py-4 overflow-y-auto custom-scrollbar">
+      @for (item of navItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="bg-blue-50 text-primary font-semibold"
+          class="flex items-center gap-3 px-4 py-3 mx-2 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-primary transition-colors cursor-pointer"
+          [pTooltip]="sidebarCollapsed() ? item.label : ''"
+          tooltipPosition="right"
+        >
+          <i [class]="item.icon" class="text-base shrink-0"></i>
+          @if (!sidebarCollapsed()) {
+            <span class="text-sm whitespace-nowrap">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <!-- Toggle -->
+    <div class="p-3 border-t border-gray-100">
+      <button
+        class="w-full flex items-center justify-center p-2 rounded-lg text-gray-400 hover:bg-gray-50 hover:text-gray-600 transition-colors"
+        (click)="toggleSidebar()"
+        [title]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+        <i [class]="sidebarCollapsed() ? 'pi pi-arrow-right' : 'pi pi-arrow-left'" class="text-sm"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <!-- Top bar -->
+    <header class="flex items-center justify-between px-6 py-3 bg-white border-b border-gray-200 min-h-[64px]">
+      <h1 class="text-lg font-semibold text-gray-800">EveryCred Super Admin</h1>
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-gray-500">{{ currentUser()?.name }}</span>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="flex-1 overflow-y-auto custom-scrollbar p-6">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,111 @@
+<div>
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h2 class="text-xl font-bold text-gray-900">Tenants</h2>
+      <p class="text-sm text-gray-500 mt-0.5">Manage all registered tenants</p>
+    </div>
+    <p-button label="Register Tenant" icon="pi pi-plus" [routerLink]="routes.TENANT_REGISTER" />
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white rounded-xl p-4 shadow-2sm border border-gray-100 mb-4 flex flex-wrap gap-3">
+    <p-select
+      [(ngModel)]="selectedStatus"
+      [options]="statusOptions"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Status"
+      class="min-w-48"
+      (onChange)="onFilterChange()"
+    />
+    <p-button label="Refresh" icon="pi pi-refresh" severity="secondary" (onClick)="loadTenants()" />
+  </div>
+
+  <!-- Table -->
+  <div class="bg-white rounded-xl shadow-2sm border border-gray-100 overflow-hidden">
+    <p-table
+      [value]="tenants()"
+      [loading]="loading()"
+      [paginator]="true"
+      [rows]="limit"
+      [first]="offset"
+      [totalRecords]="total()"
+      [lazy]="true"
+      (onPage)="onPageChange($event)"
+      styleClass="p-datatable-sm"
+      [rowHover]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Name</th>
+          <th>Subdomain</th>
+          <th>Domain</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-tenant>
+        <tr>
+          <td class="font-medium">{{ tenant.name }}</td>
+          <td class="text-gray-500 text-xs">{{ tenant.subdomain ?? '—' }}</td>
+          <td class="text-gray-500 text-xs">{{ tenant.domain }}</td>
+          <td>
+            @if (tenant.status) {
+              <p-tag
+                [value]="tenant.status"
+                [severity]="statusSeverity(tenant.status)"
+                styleClass="capitalize text-xs"
+              />
+            } @else {
+              <span class="text-gray-400 text-xs">—</span>
+            }
+          </td>
+          <td class="text-right">
+            <div class="flex items-center justify-end gap-2">
+              <p-button
+                icon="pi pi-eye"
+                severity="secondary"
+                [outlined]="true"
+                size="small"
+                [routerLink]="['/tenants', resolveTenantId(tenant)]"
+                [state]="{ tenant }"
+                pTooltip="View details"
+                tooltipPosition="left"
+              />
+              <p-button
+                icon="pi pi-cog"
+                severity="secondary"
+                [outlined]="true"
+                size="small"
+                [routerLink]="['/tenants', resolveTenantId(tenant), 'config']"
+                [state]="{ tenant }"
+                pTooltip="Configure"
+                tooltipPosition="left"
+              />
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [outlined]="true"
+                size="small"
+                [loading]="isDeleting(tenant)"
+                [disabled]="!resolveTenantId(tenant)"
+                (onClick)="onDelete(tenant)"
+                pTooltip="Delete configuration"
+                tooltipPosition="left"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" class="text-center py-12 text-gray-400">
+            <i class="pi pi-building text-3xl mb-2 block"></i>
+            No tenants found.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

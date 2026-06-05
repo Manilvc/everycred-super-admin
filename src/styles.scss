@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@import 'primeicons/primeicons.css';
+
+html,
+body {
+  --p-tooltip-background: #322f35;
+  --p-inputtext-focus-ring-color: #1e4383;
+  --p-inputtext-focus-border-color: #1e4383;
+  --p-select-focus-border-color: #1e4383;
+  --p-checkbox-checked-border-color: #1e4383;
+  --p-checkbox-checked-hover-border-color: #1a3668;
+  --p-checkbox-checked-background: #1e4383;
+  --p-checkbox-checked-hover-background: #1a3668;
+  --p-button-primary-background: #1e4383;
+  --p-button-primary-active-background: #1a3668;
+  --p-button-primary-hover-background: #1a3668;
+  --p-button-primary-hover-border-color: #1a3668;
+  --p-button-primary-border-color: #1e4383;
+  --p-button-primary-focus-ring-color: #1e4383;
+  --p-button-outlined-primary-border-color: #1e4383;
+  --p-button-outlined-primary-color: #1e4383;
+  --p-button-outlined-primary-active-background: #dbeafe;
+  --p-button-outlined-primary-hover-background: #dbeafe;
+  --p-button-danger-background: #dc2626;
+  --p-button-danger-hover-background: #b91c1c;
+  --p-button-border-radius: 4px;
+  --p-menu-item-padding: 0.35rem 0.75rem;
+  --p-paginator-nav-button-selected-background: #1e4383;
+  --p-paginator-nav-button-selected-color: #ffffff;
+  --p-toggleswitch-checked-background: #1e4383;
+  --p-toggleswitch-checked-border-color: #1e4383;
+
+  @apply h-full;
+}
+
+body {
+  @apply bg-[#F0F1F7] text-black leading-normal text-sm 2xl:text-base m-0;
+  font-family: 'Manrope', sans-serif;
+}
+
+body * {
+  @apply tracking-[0.02em];
+}
+
+::-webkit-scrollbar {
+  -webkit-appearance: none;
+  @apply w-0 h-0;
+}
+
+.custom-scrollbar {
+  &::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+  &::-webkit-scrollbar-track {
+    @apply bg-gray-100 rounded-md;
+  }
+  &::-webkit-scrollbar-thumb {
+    @apply bg-slate-600 rounded-md;
+  }
+}
+
+/* ── Form helpers ─────────────────────────────────────────────────────────── */
+.field-lbl {
+  @apply flex items-center text-gray-600 mb-1 py-1 leading-5 font-semibold;
+}
+
+.form-field {
+  @apply w-full px-4 font-semibold text-gray-900 rounded-[4px] border outline-0 min-h-[40px] border-gray-50;
+
+  &:disabled {
+    @apply bg-white;
+  }
+}
+
+.field-error {
+  @apply border-red-500 text-red-500;
+}
+
+.error-message {
+  @apply text-red-500 mt-1 text-[12px] font-semibold;
+}
+
+/* ── Status badge helpers ─────────────────────────────────────────────────── */
+.status-badge {
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold;
+
+  &--active {
+    @apply bg-green-100 text-green-700;
+  }
+  &--pending {
+    @apply bg-yellow-100 text-yellow-700;
+  }
+  &--inactive {
+    @apply bg-gray-100 text-gray-600;
+  }
+  &--suspended {
+    @apply bg-red-100 text-red-700;
+  }
+}
+
+/* ── PrimeNG overrides ────────────────────────────────────────────────────── */
+.p-paginator {
+  @apply justify-end !important;
+}
+
+.p-dialog {
+  @apply max-w-[calc(100%-32px)];
+  &.p-dialog-maximized {
+    @apply max-w-full;
+  }
+}
+
+.p-toast-close-button {
+  @apply text-inherit !important;
+  &:hover {
+    @apply bg-transparent !important;
+  }
+}
+
+.p-select-option {
+  @apply hover:bg-gray-200;
+}

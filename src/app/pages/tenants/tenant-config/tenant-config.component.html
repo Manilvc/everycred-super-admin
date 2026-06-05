@@ -1,0 +1,303 @@
+<div class="max-w-4xl">
+  <!-- Header -->
+  <div class="flex items-center gap-3 mb-6">
+    <button
+      class="p-2 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+      [routerLink]="['/tenants', tenantId]"
+      type="button"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </button>
+    <div class="flex-1">
+      <h2 class="text-xl font-bold text-gray-900">
+        {{ isUpdateMode ? 'Update Tenant Configuration' : 'Tenant Configuration' }}
+      </h2>
+      <p class="text-sm text-gray-500">
+        @if (isUpdateMode) {
+          Partially update tenant configuration in Secrets Manager
+        } @else {
+          Create or replace tenant configuration in KMS / Secrets Manager
+        }
+      </p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="bg-white rounded-xl p-6 shadow-2sm border border-gray-100 space-y-4">
+      @for (_ of [1, 2, 3, 4, 5]; track $index) {
+        <p-skeleton height="24px" />
+      }
+    </div>
+  } @else {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="space-y-4">
+    <!-- Database Configuration -->
+    <div class="bg-white rounded-xl shadow-2sm border border-gray-100 p-6 space-y-5">
+      <h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
+        <i class="pi pi-database text-primary-500"></i> Database Configuration
+      </h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="sm:col-span-2">
+          <label class="field-lbl" for="db_host">DB Host <span class="text-red-500">*</span></label>
+          <input
+            pInputText
+            id="db_host"
+            formControlName="db_host"
+            placeholder="localhost"
+            class="w-full"
+            [ngClass]="{ 'ng-invalid ng-dirty': f.db_host.invalid && f.db_host.touched }"
+          />
+          @if (f.db_host.invalid && f.db_host.touched) {
+            <span class="error-message">DB host is required.</span>
+          }
+        </div>
+        <div>
+          <label class="field-lbl" for="db_port">DB Port <span class="text-red-500">*</span></label>
+          <input
+            pInputText
+            id="db_port"
+            type="number"
+            formControlName="db_port"
+            min="1"
+            max="65535"
+            class="w-full"
+            [ngClass]="{ 'ng-invalid ng-dirty': f.db_port.invalid && f.db_port.touched }"
+          />
+          @if (f.db_port.invalid && f.db_port.touched) {
+            <span class="error-message">Valid port required (1–65535).</span>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="field-lbl" for="db_name">DB Name <span class="text-red-500">*</span></label>
+          <input
+            pInputText
+            id="db_name"
+            formControlName="db_name"
+            class="w-full"
+            [ngClass]="{ 'ng-invalid ng-dirty': f.db_name.invalid && f.db_name.touched }"
+          />
+          @if (f.db_name.invalid && f.db_name.touched) {
+            <span class="error-message">DB name is required.</span>
+          }
+        </div>
+        <div>
+          <label class="field-lbl" for="db_user">DB User <span class="text-red-500">*</span></label>
+          <input
+            pInputText
+            id="db_user"
+            formControlName="db_user"
+            class="w-full"
+            [ngClass]="{ 'ng-invalid ng-dirty': f.db_user.invalid && f.db_user.touched }"
+          />
+          @if (f.db_user.invalid && f.db_user.touched) {
+            <span class="error-message">DB user is required.</span>
+          }
+        </div>
+      </div>
+
+      <div>
+        <label class="field-lbl" for="db_password">
+          DB Password
+          @if (!passwordAlreadySet()) {
+            <span class="text-red-500">*</span>
+          }
+        </label>
+        <input
+          pInputText
+          id="db_password"
+          type="password"
+          formControlName="db_password"
+          [placeholder]="passwordAlreadySet() ? 'Leave blank to keep existing password' : ''"
+          class="w-full"
+          [ngClass]="{ 'ng-invalid ng-dirty': f.db_password.invalid && f.db_password.touched }"
+        />
+        @if (passwordAlreadySet()) {
+          <p class="text-xs text-gray-400 mt-1">Password is already configured. Enter a new value only to change it.</p>
+        }
+        @if (f.db_password.invalid && f.db_password.touched) {
+          <span class="error-message">DB password is required.</span>
+        }
+      </div>
+    </div>
+
+    <!-- Storage Configuration -->
+    <div class="bg-white rounded-xl shadow-2sm border border-gray-100 p-6 space-y-5">
+      <h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
+        <i class="pi pi-server text-primary-500"></i> Storage Configuration
+      </h3>
+
+      <div>
+        <label class="field-lbl">Storage Backend <span class="text-red-500">*</span></label>
+        <p-select
+          formControlName="storage_backend"
+          [options]="storageOptions"
+          optionLabel="label"
+          optionValue="value"
+          class="w-full"
+        />
+      </div>
+
+      @if (isS3) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="field-lbl" for="s3_access_key">S3 Access Key <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="s3_access_key"
+              type="password"
+              formControlName="s3_access_key"
+              class="w-full"
+              [ngClass]="{ 'ng-invalid ng-dirty': f.s3_access_key.invalid && f.s3_access_key.touched }"
+            />
+            @if (f.s3_access_key.invalid && f.s3_access_key.touched) {
+              <span class="error-message">S3 access key is required.</span>
+            }
+          </div>
+          <div>
+            <label class="field-lbl" for="s3_secret_key">S3 Secret Key <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="s3_secret_key"
+              type="password"
+              formControlName="s3_secret_key"
+              class="w-full"
+              [ngClass]="{ 'ng-invalid ng-dirty': f.s3_secret_key.invalid && f.s3_secret_key.touched }"
+            />
+            @if (f.s3_secret_key.invalid && f.s3_secret_key.touched) {
+              <span class="error-message">S3 secret key is required.</span>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="field-lbl" for="s3_region">S3 Region <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="s3_region"
+              formControlName="s3_region"
+              placeholder="us-east-1"
+              class="w-full"
+              [ngClass]="{ 'ng-invalid ng-dirty': f.s3_region.invalid && f.s3_region.touched }"
+            />
+            @if (f.s3_region.invalid && f.s3_region.touched) {
+              <span class="error-message">S3 region is required.</span>
+            }
+          </div>
+          <div>
+            <label class="field-lbl" for="s3_public_bucket">S3 Public Bucket <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="s3_public_bucket"
+              formControlName="s3_public_bucket"
+              class="w-full"
+              [ngClass]="{ 'ng-invalid ng-dirty': f.s3_public_bucket.invalid && f.s3_public_bucket.touched }"
+            />
+            @if (f.s3_public_bucket.invalid && f.s3_public_bucket.touched) {
+              <span class="error-message">S3 public bucket is required.</span>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="field-lbl" for="s3_private_bucket">S3 Private Bucket <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="s3_private_bucket"
+              formControlName="s3_private_bucket"
+              class="w-full"
+              [ngClass]="{ 'ng-invalid ng-dirty': f.s3_private_bucket.invalid && f.s3_private_bucket.touched }"
+            />
+            @if (f.s3_private_bucket.invalid && f.s3_private_bucket.touched) {
+              <span class="error-message">S3 private bucket is required.</span>
+            }
+          </div>
+          <div>
+            <label class="field-lbl" for="s3_base_url">S3 Base URL</label>
+            <input
+              pInputText
+              id="s3_base_url"
+              formControlName="s3_base_url"
+              placeholder="https://s3.example.com"
+              class="w-full"
+            />
+          </div>
+        </div>
+      }
+
+      <div>
+        <label class="field-lbl" for="proxy_base_url">Proxy Base URL</label>
+        <input
+          pInputText
+          id="proxy_base_url"
+          formControlName="proxy_base_url"
+          placeholder="https://proxy.example.com"
+          class="w-full"
+        />
+      </div>
+    </div>
+
+    <!-- reCAPTCHA Configuration -->
+    <div class="bg-white rounded-xl shadow-2sm border border-gray-100 p-6 space-y-5">
+      <h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
+        <i class="pi pi-shield text-primary-500"></i> reCAPTCHA Configuration
+      </h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="field-lbl" for="recaptcha_site_key">reCAPTCHA Site Key</label>
+          <input
+            pInputText
+            id="recaptcha_site_key"
+            formControlName="recaptcha_site_key"
+            class="w-full"
+          />
+        </div>
+        <div>
+          <label class="field-lbl" for="recaptcha_secret_key">
+            reCAPTCHA Secret Key
+            @if (!recaptchaSecretAlreadySet()) {
+              <span class="text-red-500">*</span>
+            }
+          </label>
+          <input
+            pInputText
+            id="recaptcha_secret_key"
+            type="password"
+            formControlName="recaptcha_secret_key"
+            [placeholder]="recaptchaSecretAlreadySet() ? 'Leave blank to keep existing secret' : ''"
+            class="w-full"
+            [ngClass]="{ 'ng-invalid ng-dirty': f.recaptcha_secret_key.invalid && f.recaptcha_secret_key.touched }"
+          />
+          @if (recaptchaSecretAlreadySet()) {
+            <p class="text-xs text-gray-400 mt-1">Secret is already configured. Enter a new value only to change it.</p>
+          }
+          @if (f.recaptcha_secret_key.invalid && f.recaptcha_secret_key.touched) {
+            <span class="error-message">reCAPTCHA secret key is required.</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [outlined]="true"
+        type="button"
+        [routerLink]="['/tenants', tenantId]"
+      />
+      <p-button
+        [label]="isUpdateMode ? 'Update Configuration' : 'Save Configuration'"
+        icon="pi pi-check"
+        type="submit"
+        [loading]="saving()"
+      />
+    </div>
+  </form>
+  }
+</div>

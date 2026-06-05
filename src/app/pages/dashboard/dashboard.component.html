@@ -1,0 +1,65 @@
+<div>
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h2 class="text-xl font-bold text-gray-900">Dashboard</h2>
+      <p class="text-sm text-gray-500 mt-0.5">Platform overview</p>
+    </div>
+    <p-button
+      label="Register Tenant"
+      icon="pi pi-plus"
+      [routerLink]="routes.TENANT_REGISTER"
+    />
+  </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      @for (_ of [1,2,3,4]; track $index) {
+        <p-skeleton height="100px" borderRadius="12px" />
+      }
+    </div>
+  } @else if (stats()) {
+    <!-- Stat cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-xl p-5 shadow-2sm border border-gray-100">
+        <p class="text-xs text-gray-500 font-medium mb-1">Total Tenants</p>
+        <p class="text-3xl font-bold text-gray-900">{{ stats()!.total_tenants }}</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-2sm border border-gray-100">
+        <p class="text-xs text-gray-500 font-medium mb-1">Active</p>
+        <p class="text-3xl font-bold text-green-600">{{ stats()!.active_tenants }}</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-2sm border border-gray-100">
+        <p class="text-xs text-gray-500 font-medium mb-1">Pending</p>
+        <p class="text-3xl font-bold text-yellow-500">{{ stats()!.pending_tenants }}</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-2sm border border-gray-100">
+        <p class="text-xs text-gray-500 font-medium mb-1">This Month</p>
+        <p class="text-3xl font-bold text-primary">{{ stats()!.registrations_this_month }}</p>
+      </div>
+    </div>
+
+    <!-- Plan breakdown -->
+    <div class="bg-white rounded-xl p-6 shadow-2sm border border-gray-100">
+      <h3 class="text-base font-semibold text-gray-800 mb-4">Tenants by Plan</h3>
+      <div class="grid grid-cols-3 gap-4">
+        <div class="text-center p-4 bg-gray-50 rounded-lg">
+          <p class="text-2xl font-bold text-gray-700">{{ stats()!.tenants_by_plan.starter }}</p>
+          <p class="text-xs text-gray-500 mt-1 capitalize">Starter</p>
+        </div>
+        <div class="text-center p-4 bg-blue-50 rounded-lg">
+          <p class="text-2xl font-bold text-primary">{{ stats()!.tenants_by_plan.professional }}</p>
+          <p class="text-xs text-gray-500 mt-1 capitalize">Professional</p>
+        </div>
+        <div class="text-center p-4 bg-indigo-50 rounded-lg">
+          <p class="text-2xl font-bold text-indigo-700">{{ stats()!.tenants_by_plan.enterprise }}</p>
+          <p class="text-xs text-gray-500 mt-1 capitalize">Enterprise</p>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="text-center py-16 text-gray-400">
+      <i class="pi pi-chart-bar text-4xl mb-3"></i>
+      <p>Could not load dashboard statistics.</p>
+    </div>
+  }
+</div>
